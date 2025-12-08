@@ -14,14 +14,14 @@
 
 """Binder Review Agent for reviewing the split and classified binder."""
 
-from google.adk.agents import Agent
-from agent.config import ClassificationResult
+from google.adk.agents import LlmAgent
+from split_agent.config import ClassificationResult
 
 from . import prompt
 
-MODEL = "gemini-2.5-pro"
+MODEL = "gemini-2.5-flash"
 
-binder_review_agent = Agent(
+binder_review_agent = LlmAgent(
     model=MODEL, 
     name="binder_review_agent",
     instruction=prompt.BINDER_REVIEW_PROMPT,

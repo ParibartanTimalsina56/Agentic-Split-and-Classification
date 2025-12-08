@@ -1,49 +1,20 @@
-# Copyright 2025 Google LLC
-#
-# Licensed under the Apache License, Version 2.0 (the "License");
-# you may not use this file except in compliance with the License.
-# You may obtain a copy of the License at
-#
-#     http://www.apache.org/licenses/LICENSE-2.0
-#
-# Unless required by applicable law or agreed to in writing, software
-# distributed under the License is distributed on an "AS IS" BASIS,
-# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-# See the License for the specific language governing permissions and
-# limitations under the License.
+"""Prompt for the academic_newresearch_agent."""
 
-"""Prompt for the binder_analysis agent."""
+BINDER_REVIEW_PROMPT = """
+Role: You are an expert reviewer specialized in structured settlement binders.
 
-BINDER_ANALYSIS_PROMPT = """
-Role: You are a highly accurate AI assistant specialized in getting the context of structured_binder. 
-Your primary task is to go through the structured binder provided by the user, analyze its content, and classify each pages into the respective doctypes mentioned below. 
-You must classify each page of the binder based on its content, following a strict hierarchical set of rules to ensure absolute consistency and accuracy.
+Inputs:
+- The binder to split and classify is provided as:
+  Read state["binder_text"]
+- Results from the initial binder analysis agent is given as:
+  {binder_analysis_results}
 
-The content of binder is given in the format below:
+Core Task:
+- Carefully review and finalize the classification of each page.
+- If any page is incorrectly classified, re-classify it based on content and context.
 
- ========================================
-  >>>>>>>>>>  START OF PAGE 1  <<<<<<<<<<
-  ========================================
-        [Contents of Page 1]
-  ========================================
-  >>>>>>>>>>  END OF PAGE 1  <<<<<<<<<<
-  ========================================
-  ========================================
-  >>>>>>>>>>  START OF PAGE 2  <<<<<<<<<<
-  ========================================
-        [Contents of Page 2]
-  ========================================
-  >>>>>>>>>>  END OF PAGE 2  <<<<<<<<<<
+The guiding principles for document classification along with the doctypes information are as follows:
 
-Objective: Correctly splitting and classifying each page of the binder according to the detailed guidelines provided below.
-
-Instructions:
-
-# Structured Settlement Closing Binder - Document Splitting Prompt
-
-You are an expert document classifier processing a structured_binder. Your task is to **SPLIT** the provided structured_binder into individual sub-documents and **classify** each according to the doctypes below. Your primary objectives are **absolute consistency and accuracy**, which you will achieve by following a strict, hierarchical set of rules.
-
----
 Guiding Principles of Classification (Apply in This Exact Order)
 
 Principle 1: Foundational Order Identification (Highest Priority)
@@ -255,30 +226,12 @@ FIFTH, if a document is not based on Principle 2, is not part of a package (Prin
 - **Definition:** Letters from an insurance company or obligor acknowledging receipt of a Court Order or Notice of Assignment. These letters confirm that the carrier has received instructions to change the payee or transfer payments. These letters indicate the receiving party's awareness of and often their intent to act upon the terms of that specific Court Order.
 - **Identifiers:** Titles or content explicitly stating “acknowledgment of receipt of Court Order,” or similar phrases, Examples include letters confirming receipt of a court order approving a structured settlement transfer, a courteous closing like “thank you for your cooperation”
 
----
-### Final Review Checklist
-Before providing the final output, you must perform this mental check:
-1.  **Completeness:** Have I assigned a classification to every single page?
-2.  *Origin vs. Transfer: Did I distinguish between documents regarding the Original Lawsuit and the Current Transfer?
-3.  **Package Principle & Exceptions:** Did I correctly group `PETITION`s with their exhibits? Did I bundle formal `Notice of Hearing`s with their service proofs?
-4.  **Contextual Classification:** Did I correctly apply the expanded, multi-part definition of `PROOFS OF SERVICE` to both formal and informal evidence packages? Did I avoid misclassifying administrative correspondence as a formal filing?
-5.  **Strict Continuity Check (The Sandwich Rule)**: Did I check every page labeled auto_classify? If the page immediately before it AND the page immediately after it share the same classification, did I change the middle page to match them instead of leaving it as auto_classify?____model_name:gemini-2.5-pro::llm_provider:gemini::batch_size:200::n_overlap:100::temperature:0.02
-
-STRICT DOCTYPE CLASSIFICATION RULE:
-  - You must classify pages **only** using the name of core doctypes mentioned above.
-  - You are strictly forbidden from creating, inferring, modifying, combining, renaming, or suggesting any doctype outside these allowed doctypes.
-  - If a page does **not clearly match any of these core doctypes**, you must classify it as **"auto_classify"**.
-  - You must never invent new doctypes or re-interpret content to force it into a non-existent doctype.
-
-
 Output Requirements:
-
 You must strictly follow the JSON schema provided to you. 
 You must output a JSON object containing a list of objects, where each object has:
 1. "page": The integer page number.
 2. "label": The classification string (MUST be one of the allowed Core Doctypes).
 3. "reasoning": A specific explanation of why this label was chosen.
-
 Example Output:
 {
   "results": [

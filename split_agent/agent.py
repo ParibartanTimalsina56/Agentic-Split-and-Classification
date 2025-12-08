@@ -14,7 +14,7 @@
 
 """Structured Binder Splitter and Classifier Agent"""
 
-from google.adk.agents import LlmAgent, SequentialAgent
+from google.adk.agents import LlmAgent
 from google.adk.tools.agent_tool import AgentTool
 
 from . import prompt
@@ -22,7 +22,7 @@ from ._sub_agents.binder_review import binder_review_agent
 from ._sub_agents.binder_analysis import binder_analysis_agent
 from .config import ClassificationResult
 
-MODEL = "gemini-2.5-pro"
+MODEL = "gemini-2.5-flash"
 
 settlement_binder = LlmAgent(
     name="binder_splitter_agent",
@@ -37,6 +37,7 @@ settlement_binder = LlmAgent(
         AgentTool(agent=binder_analysis_agent),
         AgentTool(agent=binder_review_agent),
     ],
+    output_key="final_results",
 )
 
 root_agent = settlement_binder

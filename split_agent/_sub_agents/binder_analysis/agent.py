@@ -14,15 +14,15 @@
 
 """Binder Analysis Agent for analyzing the context of binder and analyzing them."""
 
-from google.adk.agents import Agent
+from google.adk.agents import LlmAgent
 from google.adk.tools import google_search
-from agent.config import ClassificationResult
+from split_agent.config import ClassificationResult
 
 from . import prompt
 
-MODEL = "gemini-2.5-pro"
+MODEL = "gemini-2.5-flash"
 
-binder_analysis_agent = Agent(
+binder_analysis_agent = LlmAgent(
     model= MODEL,
     name="binder_analysis_agent",
     instruction=prompt.BINDER_ANALYSIS_PROMPT,
