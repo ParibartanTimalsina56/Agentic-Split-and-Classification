@@ -2,8 +2,9 @@ from google.adk.agents import LlmAgent
 from split_agent.config import ClassificationResult
 from google.genai import types
 from . import prompt
+from google.adk.tools import load_artifacts
 
-MODEL = "gemini-2.5-pro"
+MODEL = "gemini-2.5-flash"
 
 binder_review_agent = LlmAgent(
     model=MODEL, 
@@ -16,5 +17,5 @@ binder_review_agent = LlmAgent(
         frequency_penalty=0.0,
         response_logprobs=False,
     ),
-    output_schema=ClassificationResult
+    output_schema=ClassificationResult,
 )

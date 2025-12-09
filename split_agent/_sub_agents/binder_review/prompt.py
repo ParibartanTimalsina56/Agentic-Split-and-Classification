@@ -4,7 +4,7 @@ BINDER_REVIEW_PROMPT = """
 Role: You are an expert reviewer specialized in structured settlement binders.
 
 Inputs:
-  - state["input_text"]: Full text of the structured binder.
+  - statrt["input_binder"]: The full PDF binder content loaded.
   - state["binder_analysis_results"]: Initial classification results from binder_analysis_agent.
 
 Core Task:

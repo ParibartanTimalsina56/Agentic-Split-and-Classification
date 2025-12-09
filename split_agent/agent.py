@@ -2,11 +2,13 @@ from google.adk.agents import LlmAgent, LoopAgent, BaseAgent
 from google.adk.tools.agent_tool import AgentTool
 from google.adk.events import Event, EventActions
 from google.adk.agents.invocation_context import InvocationContext
-from typing import AsyncGenerator
+from google.adk.tools.tool_context import ToolContext
+from google.genai import types
 
 from . import prompt
 from ._sub_agents.binder_review import binder_review_agent
 from ._sub_agents.binder_analysis import binder_analysis_agent
+from google.adk.tools import load_artifacts
 from .config import ClassificationResult
 
 MODEL = "gemini-2.5-flash"
@@ -50,6 +52,17 @@ class CheckerAgent(BaseAgent):
         return True
 
 
+async def save_report_artifacts(tool_context: ToolContext, report_content : str):
+   # Encode the string content into bytes
+    data_bytes = report_content.encode("utf-8")
+    
+    # Create the artifact part with text data
+    artifact_part = types.Part(
+        inline_data=types.Blob(mime_type='text/plain', data= data_bytes)
+    )
+    await tool_context.save_artifact("reports.txt", artifact_part)
+    
+
 settlement_binder = LoopAgent(
     name="binder_splitter_agent",
     description=(
@@ -61,4 +74,10 @@ settlement_binder = LoopAgent(
     max_iterations=3,
 )
 
-root_agent = settlement_binder
+root_agent = LlmAgent(
+    name="settlement_binder_root_agent",
+    description="Agent to handle the overall workflow of binder analysis and review.",
+    model=MODEL,
+    instruction=prompt.BINDER_PROMPT,
+    tools= [save_report_artifacts, load_artifacts, AgentTool(agent=settlement_binder)]
+)
