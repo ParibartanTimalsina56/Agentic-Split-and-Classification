@@ -52,16 +52,27 @@ class CheckerAgent(BaseAgent):
         return True
 
 
-async def save_report_artifacts(tool_context: ToolContext, report_content : str):
-   # Encode the string content into bytes
-    data_bytes = report_content.encode("utf-8")
-    
-    # Create the artifact part with text data
-    artifact_part = types.Part(
-        inline_data=types.Blob(mime_type='text/plain', data= data_bytes)
+async def save_report_artifacts(tool_context: ToolContext, binder_content: str):
+    """Saves generated PDF report bytes as an artifact."""
+    data_bytes = binder_content.encode("utf-8")
+
+    report_artifact = types.Part.from_bytes(
+        data=data_bytes,
+        mime_type='text/plain',
     )
-    await tool_context.save_artifact("reports.txt", artifact_part)
-    
+    filename = "structured_binder.txt"
+
+    try:
+        version = await tool_context.save_artifact(filename=filename, artifact=report_artifact)
+        print(f"Successfully saved Python artifact '{filename}' as version {version}.")
+        # The event generated after this callback will contain:
+        # event.actions.artifact_delta == {"generated_report.pdf": version}
+    except ValueError as e:
+        print(f"Error saving Python artifact: {e}. Is ArtifactService configured in Runner?")
+    except Exception as e:
+        # Handle potential storage errors (e.g., GCS permissions)
+        print(f"An unexpected error occurred during Python artifact save: {e}")
+
 
 settlement_binder = LoopAgent(
     name="binder_splitter_agent",
@@ -79,5 +90,5 @@ root_agent = LlmAgent(
     description="Agent to handle the overall workflow of binder analysis and review.",
     model=MODEL,
     instruction=prompt.BINDER_PROMPT,
-    tools= [save_report_artifacts, load_artifacts, AgentTool(agent=settlement_binder)]
+    tools= [save_report_artifacts, AgentTool(agent=settlement_binder)]
 )

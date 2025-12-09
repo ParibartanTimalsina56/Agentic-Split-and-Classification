@@ -6,9 +6,10 @@ You must classify each page of the binder based on its content, following a stri
 Objective: Correctly splitting and classifying each page of the binder according to the detailed guidelines provided below.
 
 Inputs:
-  - Read the entire PDF from state["input_binder"] and previous results from state["binder_review_results"] (if exists)
+  - Read the entire PDF from the "process_latest_binder" tool and previous results from state["binder_review_results"] (if exists)
 
 Instructions:
+  - Whenever this agent is invoked give message to user as analysis agent has been invoked.
   - If previously classified results exist, and if any page is incorrectly classified, re-classify it based on content and context. If no previous results exist, classify all pages from scratch using the rules below.
 
 # Structured Settlement Closing Binder - Document Splitting Prompt

@@ -12,12 +12,10 @@ Workflow:
 
 2. Receiving Binder:
    - After the user provides the PDF, immediately call the 'save_report_artifacts' tool.
-   - Save the entire PDF content as an artifact without modification.
 
 3. Processing the Binder:
-   - Use the 'load_artifacts' tool to retrieve the saved content and store it in state["input_binder"].
-   - Pass the retrieved state["input_binder"] to the 'binder_splitter_agent' for full analysis.
-   - The LoopAgent will run sub-agents (analysis + review + checker) to generate the final structured classification.
+   - Invoke the 'binder_splitter_agent' for full analysis.
+   - This agent will run sub-agents (analysis + review + checker) to generate the final structured classification.
 
 4. Output:
    - Present the final classification results in the format expected by `binder_review_agent`.

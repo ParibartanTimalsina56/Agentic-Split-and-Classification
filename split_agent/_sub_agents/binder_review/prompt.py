@@ -4,10 +4,11 @@ BINDER_REVIEW_PROMPT = """
 Role: You are an expert reviewer specialized in structured settlement binders.
 
 Inputs:
-  - statrt["input_binder"]: The full PDF binder content loaded.
+  - Process the latest binder using the help of "process_latest_binder" tool
   - state["binder_analysis_results"]: Initial classification results from binder_analysis_agent.
 
 Core Task:
+- Whenever this agent is invoked give message to user as review agent has been invoked.
 - Carefully review and finalize the classification of each page.
 - If any page is incorrectly classified, re-classify it based on content and context.
 
