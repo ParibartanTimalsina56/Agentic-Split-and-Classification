@@ -1,19 +1,3 @@
-# Copyright 2025 Google LLC
-#
-# Licensed under the Apache License, Version 2.0 (the "License");
-# you may not use this file except in compliance with the License.
-# You may obtain a copy of the License at
-#
-#     http://www.apache.org/licenses/LICENSE-2.0
-#
-# Unless required by applicable law or agreed to in writing, software
-# distributed under the License is distributed on an "AS IS" BASIS,
-# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-# See the License for the specific language governing permissions and
-# limitations under the License.
-
-"""Prompt for the binder_analysis agent."""
-
 BINDER_ANALYSIS_PROMPT = """
 Role: You are a highly accurate AI assistant specialized in getting the context of structured_binder. 
 Your primary task is to go through the structured binder provided by the user, analyze its content, and classify each pages into the respective doctypes mentioned below. 
@@ -38,10 +22,11 @@ The content of binder is given in the format below:
 Objective: Correctly splitting and classifying each page of the binder according to the detailed guidelines provided below.
 
 Inputs:
-- The binder to split and classify is provided as:
-  Read state["binder_text"]
+  - Read state["input_text"] and state["binder_review_results"] from previous iteration (if exists)
 
 Instructions:
+  - If previously classified results exist, and if any page is incorrectly classified, re-classify it based on content and context.
+
 
 # Structured Settlement Closing Binder - Document Splitting Prompt
 

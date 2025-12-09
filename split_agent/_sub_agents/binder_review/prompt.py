@@ -4,10 +4,8 @@ BINDER_REVIEW_PROMPT = """
 Role: You are an expert reviewer specialized in structured settlement binders.
 
 Inputs:
-- The binder to split and classify is provided as:
-  Read state["binder_text"]
-- Results from the initial binder analysis agent is given as:
-  {binder_analysis_results}
+  - state["input_text"]: Full text of the structured binder.
+  - state["binder_analysis_results"]: Initial classification results from binder_analysis_agent.
 
 Core Task:
 - Carefully review and finalize the classification of each page.
